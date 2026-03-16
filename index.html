@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shreyas Shirsath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #1e1e1e;
+    --accent: #e8ff47;
+    --accent2: #47ffd4;
+    --text: #f0f0f0;
+    --muted: #555;
+    --mid: #888;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 32px; height: 32px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    mix-blend-mode: difference;
+    opacity: 0.6;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* Layout */
+  .container { max-width: 720px; margin: 0 auto; padding: 0 32px; }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 0;
+    border-bottom: 1px solid transparent;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(0px);
+  }
+  nav.scrolled {
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,10,0.8);
+  }
+  nav .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,255,71,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--accent);
+  }
+
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(52px, 8vw, 88px);
+    line-height: 0.95;
+    letter-spacing: -2px;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+  .hero-name .last { color: var(--accent); display: block; }
+
+  .hero-tagline {
+    font-size: 13px;
+    color: var(--mid);
+    max-width: 360px;
+    margin: 24px 0 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+    border-left: 2px solid var(--border);
+    padding-left: 16px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 4px;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.2s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  /* Sections */
+  section { padding: 100px 0; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+  .section-num {
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: -1px;
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .about-text p {
+    color: var(--mid);
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+  .about-text p strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .about-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .about-card-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 16px;
+  }
+  .interest-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .interest-list li {
+    font-size: 11px;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    color: var(--mid);
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .interest-list li:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(232,255,71,0.04);
+  }
+
+  /* Skills */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .skill-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 32px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-block:hover {
+    border-color: var(--accent);
+    background: rgba(232,255,71,0.02);
+  }
+  .skill-block:hover .skill-icon { color: var(--accent); }
+  .skill-icon {
+    font-size: 22px;
+    margin-bottom: 16px;
+    transition: color 0.3s;
+  }
+  .skill-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  .skill-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+  }
+  .skill-tag {
+    font-size: 10px;
+    padding: 3px 10px;
+    background: rgba(232,255,71,0.06);
+    color: var(--accent);
+    border: 1px solid rgba(232,255,71,0.15);
+    letter-spacing: 0.05em;
+  }
+
+  /* Learning bar */
+  .learning-item {
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .learning-name {
+    width: 100px;
+    font-size: 12px;
+    color: var(--mid);
+    flex-shrink: 0;
+  }
+  .learning-bar-bg {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .learning-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .learning-pct {
+    font-size: 11px;
+    color: var(--muted);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* Manifesto */
+  .manifesto {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 48px;
+    position: relative;
+  }
+  .manifesto::before {
+    content: '"';
+    position: absolute;
+    top: 20px; left: 36px;
+    font-family: 'Syne', sans-serif;
+    font-size: 80px;
+    color: var(--accent);
+    line-height: 1;
+    opacity: 0.3;
+  }
+  .manifesto-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text);
+    max-width: 560px;
+  }
+  .manifesto-text em {
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 0;
+  }
+  footer .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.5px;
+  }
+  .footer-name span { color: var(--accent); }
+  .footer-copy {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .footer-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--mid);
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 600px) {
+    .about-grid, .skills-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+    .manifesto { padding: 32px 24px; }
+    .manifesto-text { font-size: 17px; }
+    footer .container { flex-direction: column; gap: 16px; text-align: center; }
+    nav .container { flex-direction: column; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="nav">
+  <div class="container">
+    <a href="#" class="nav-logo">S<span>.</span>S</a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#learning">Learning</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">Student · Explorer · Builder</div>
+    <h1 class="hero-name">
+      Shreyas
+      <span class="last">Shirsath</span>
+    </h1>
+    <p class="hero-tagline">
+      9th grade student with a deep curiosity for electronics, programming, and understanding how everything works — from circuits to languages.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">2<span>+</span></div>
+        <div class="stat-label">Languages Learning</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3<span>+</span></div>
+        <div class="stat-label">Prog. Languages</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Curiosity</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<section id="about">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">01</span>
+      <h2 class="section-title">About</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <p>Hey, I'm <strong>Shreyas</strong> — a 9th grade student who's genuinely obsessed with figuring out how the world works.</p>
+        <p>Whether it's pulling apart an electronic device to see what's inside, writing my first lines of <strong>Python</strong>, or picking up a new spoken language — I'm always chasing that "aha" moment.</p>
+        <p>I believe in <strong>learning and earning</strong> — building knowledge now to create real things tomorrow. Right now I'm deep in books, manga, anime, and code.</p>
+      </div>
+      <div>
+        <div class="about-card">
+          <div class="about-card-label">Things I love</div>
+          <ul class="interest-list">
+            <li>Electronics</li>
+            <li>Programming</li>
+            <li>How things work</li>
+            <li>Books</li>
+            <li>Manga</li>
+            <li>Anime</li>
+            <li>Movies</li>
+            <li>Languages</li>
+            <li>Learning</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Skills</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="skills-grid reveal">
+      <div class="skill-block">
+        <div class="skill-icon">⚡</div>
+        <div class="skill-name">Electronics</div>
+        <div class="skill-desc">Fascinated by how devices work at a fundamental level. Always tinkering and exploring circuits.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Devices</span>
+          <span class="skill-tag">Circuits</span>
+          <span class="skill-tag">Tinkering</span>
+        </div>
+      </div>
+      <div class="skill-block">
+        <div class="skill-icon">💻</div>
+        <div class="skill-name">Programming</div>
+        <div class="skill-desc">Learning to bring ideas to life through code. Currently building foundations in multiple languages.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Java</span>
+        </div>
+      </div>
+      <div class="skill-block">
+        <div class="skill-icon">🌐</div>
+        <div class="skill-name">Languages</div>
+        <div class="skill-desc">Unlocking new cultures and worlds one language at a time. Currently juggling three.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Japanese</span>
+          <span class="skill-tag">Russian</span>
+          <span class="skill-tag">French</span>
+        </div>
+      </div>
+      <div class="skill-block">
+        <div class="skill-icon">📚</div>
+        <div class="skill-name">Deep Reading</div>
+        <div class="skill-desc">Books, manga, documentation — absorbing information is a skill in itself. Always reading something.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Books</span>
+          <span class="skill-tag">Manga</span>
+          <span class="skill-tag">Research</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="learning">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Currently Learning</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="reveal" id="learningSection">
+      <div class="learning-item">
+        <div class="learning-name">Python</div>
+        <div class="learning-bar-bg"><div class="learning-bar-fill" data-pct="60"></div></div>
+        <div class="learning-pct">60%</div>
+      </div>
+      <div class="learning-item">
+        <div class="learning-name">Java</div>
+        <div class="learning-bar-bg"><div class="learning-bar-fill" data-pct="30"></div></div>
+        <div class="learning-pct">30%</div>
+      </div>
+      <div class="learning-item">
+        <div class="learning-name">Japanese</div>
+        <div class="learning-bar-bg"><div class="learning-bar-fill" data-pct="25"></div></div>
+        <div class="learning-pct">25%</div>
+      </div>
+      <div class="learning-item">
+        <div class="learning-name">Russian</div>
+        <div class="learning-bar-bg"><div class="learning-bar-fill" data-pct="20"></div></div>
+        <div class="learning-pct">20%</div>
+      </div>
+      <div class="learning-item">
+        <div class="learning-name">French</div>
+        <div class="learning-bar-bg"><div class="learning-bar-fill" data-pct="15"></div></div>
+        <div class="learning-pct">15%</div>
+      </div>
+    </div>
+
+    <div class="manifesto reveal" style="margin-top: 64px;">
+      <p class="manifesto-text">
+        I don't just want to learn things — I want to <em>understand</em> them. Every device, every language, every line of code is a puzzle worth solving.
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-name">Shreyas <span>Shirsath</span></div>
+    <div class="footer-copy">© 2026 · Made with curiosity</div>
+    <div class="footer-status">
+      <div class="status-dot"></div>
+      <span>Learning daily</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 4 + 'px';
+    cursor.style.top = my - 4 + 'px';
+  });
+  function animateRing() {
+    rx += (mx - rx - 16) * 0.12;
+    ry += (my - ry - 16) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Animate bars when learning section appears
+        if (entry.target.id === 'learningSection' || entry.target.contains && entry.target.querySelector) {
+          const bars = entry.target.querySelectorAll('.learning-bar-fill');
+          bars.forEach(bar => {
+            setTimeout(() => {
+              bar.style.width = bar.dataset.pct + '%';
+            }, 200);
+          });
+        }
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  reveals.forEach(r => observer.observe(r));
+</script>
+</body>
+</html>
