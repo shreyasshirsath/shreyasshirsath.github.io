@@ -115,7 +115,6 @@
     align-items: center;
     padding-top: 80px;
     position: relative;
-    overflow: hidden;
   }
   .hero::after {
     content: '';
@@ -431,16 +430,6 @@
     font-size: 11px;
     color: var(--muted);
   }
-  .footer-instagram {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: var(--mid);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-  .footer-instagram:hover { color: var(--accent); }
   .footer-status {
     display: flex;
     align-items: center;
@@ -503,6 +492,8 @@
       <a href="#learning">Learning</a>
       <a href="https://www.instagram.com/i.shree.106" target="_blank">Instagram</a>
     </div>
+  </div>
+</nav>
 
 <section class="hero">
   <div class="container">
@@ -666,8 +657,8 @@
   <div class="container">
     <div class="footer-name">Shreyas <span>Shirsath</span></div>
     <div class="footer-copy">© 2026 · Made with curiosity</div>
-    <a href="https://www.instagram.com/i.shree.106" target="_blank" class="footer-instagram">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    <a href="https://www.instagram.com/i.shree.106" target="_blank" style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mid);text-decoration:none;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
       @i.shree.106
     </a>
     <div class="footer-status">
